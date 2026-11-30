@@ -25,6 +25,13 @@ Trước khi viết code phase đầu tiên, cần chuẩn bị và kiểm tra c
 ## 2. Lộ trình triển khai theo Phases
 
 ### Phase 1 — Config, Data Models, State Machine & Security Foundation
+> **Trạng thái: ĐÃ HOÀN THÀNH** (108 test pass: 30 cũ + 78 mới). Khác với dự kiến ban đầu:
+> - `runtimes/beta-dev.yaml`, `runtimes/delta-test.yaml` đặt `enabled: false` (không phải `true`) vì test hiện có khẳng định chỉ `rndclo-dev` được bật. `namespace: grandcentral` và `grafana_url` (placeholder) **chưa xác minh**; Phase 5 phải xác nhận và bật runtime.
+> - `config/slack.yaml` để trống `channel_id` và `allowed_approver_user_ids`; danh sách rỗng = không ai approve được. Cần điền trước Phase 4.
+> - Thêm cạnh `failed -> summarizing` vào state machine để ticket lập kế hoạch lỗi vẫn được báo Slack và ghi wiki.
+> - Policy chỉ thêm hàm mới (`assert_validation_cluster`, `assert_auto_branch`, `assert_inside_worktree`); các rule cũ không đổi.
+> - Chưa có `.env.example` (chưa có code đọc biến môi trường mới); sẽ thêm ở Phase 2/4 cùng code dùng chúng.
+
 - **Mục tiêu**: Thiết lập khung xương dữ liệu và hợp đồng an toàn trước khi nối AI hay API ngoài.
 - **Files dự kiến tạo/sửa**:
   - `config/jira.yaml`, `config/repos.yaml`, `config/slack.yaml`
@@ -116,6 +123,7 @@ Trước khi viết code phase đầu tiên, cần chuẩn bị và kiểm tra c
 | **Cursor CLI / OpenHands loop sửa sai repo hoặc hiểu sai ticket `ECOPFM` phức tạp** | Cao | Bắt buộc có bước Plan riêng (`--mode plan`), kiểm tra `RepoTarget` theo `config/repos.yaml`, nếu mơ hồ thì pause báo Slack; Review Agent độc lập chấm diff trước khi tạo PR; mọi PR chỉ mở chứ không tự merge. |
 | **Chạy `run-tests.sh` trên `beta-dev` bị nhận nhầm `ENV=test`** | Cao | Wrapper Python tự map tường minh `ENV=dev` cho `beta-dev` và `ENV=test` cho `delta-test` (không phụ thuộc mặc định của script), luôn dùng `/opt/homebrew/bin/bash`. |
 | **Lệch kỳ vọng Pre-merge vs Post-merge trên `gc-infra-config`** | Trung bình | `gc-infra-config` chỉ chạy OpenTofu `apply` sau khi PR merge vào `main`. Slack card + báo cáo validation phân biệt rõ `Mode A (Pre-Merge)` và cung cấp nút `Re-validate After Merge` cho `Mode B`. |
+| **kubelogin hết hạn: `kubectl` treo chờ đăng nhập device-code** (đã gặp thật trên `beta-dev` ngày 2026-11-30, in ra "To sign in, use a web browser…") | Cao | Pre-flight Phase 5 phải chạy `kubectl` với `--request-timeout` + timeout tiến trình, nhận diện chuỗi `login.microsoft.com/device` trong output và chuyển sang `paused_auth` + ping Slack, không bao giờ tự đăng nhập thay người dùng. |
 | **VPN ngắt hoặc token Azure/Jira/Slack hết hạn khi chạy nền** | Trung bình | Pre-flight check trước khi vào loop nặng; lỗi auth/VPN chuyển sang trạng thái `paused_auth` và ping Slack nhắc user re-auth thay vì fail mất trạng thái. |
 | **Chi phí LLM tăng cao do retry loop dài** | Trung bình | Giới hạn cứng `max_iterations = 3` (harness), `max_budget_per_run` (OpenHands `Conversation`), dùng `LLMSummarizingCondenser`, và dedup không chạy lại ticket đã xử lý khi `updated_at` không đổi. |
 | **Lộ token/secret trong PR body, Slack hoặc Wiki git history** | Cao | Tầng `redact.py` lọc mọi text outbound trước khi rời máy; tuyệt đối không commit `var/` hay `.env`; `sources/tickets/` chỉ lưu bản đã redact. |

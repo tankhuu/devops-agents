@@ -155,6 +155,7 @@ stateDiagram-v2
     discovered --> planning: Start Cursor Plan
     planning --> planned: Plan JSON/MD valid
     planning --> failed: Plan error / Ambiguous ticket
+    failed --> summarizing: Notify Slack, then log to wiki
 
     planned --> coding: requires_code_change=true
     planned --> awaiting_approval: requires_code_change=false (plan-only)

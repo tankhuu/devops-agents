@@ -1,0 +1,11 @@
+# Jira scan scope. Epics are never handled: ticket_models.ALLOWED_ISSUE_TYPES rejects them too.
+project: ECOPFM
+issue_types:
+  - Story
+  - Task
+  - Sub-task
+done_statuses:
+  - Done
+  - Closed
+  - Cancelled
+  - Rejected

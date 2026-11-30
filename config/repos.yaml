@@ -1,0 +1,69 @@
+# Ticket -> repository map. slug is checked against `git remote get-url origin` before any change.
+# test_commands are argv lists, run inside the agent worktree. Tools were taken from each repo
+# (pre-commit for the Terraform repos, uv + pytest for the Python ones); Phase 3 confirms they run.
+# keywords match whole words in the ticket summary, description, labels and components.
+repos:
+  - name: gc-infra-config
+    slug: backbase-grand-central/gc-infra-config
+    local_path: ~/Backbase/GitHub/agentic-banking/backbase-grand-central/gc-infra-config
+    keywords: [gc-infra-config, tfvars, tier_test, override.version, beta]
+    test_commands:
+      - [pre-commit, run, --from-ref, origin/main, --to-ref, HEAD]
+    cluster_relevant: true
+
+  - name: gc-infra-config-internal
+    slug: backbase-grand-central/gc-infra-config-internal
+    local_path: ~/Backbase/GitHub/agentic-banking/backbase-grand-central/gc-infra-config-internal
+    keywords: [gc-infra-config-internal, tfvars, tier_test, override.version, delta]
+    test_commands:
+      - [pre-commit, run, --from-ref, origin/main, --to-ref, HEAD]
+    cluster_relevant: true
+
+  - name: gc-infra-config-external
+    slug: backbase-grand-central/gc-infra-config-external
+    local_path: ~/Backbase/GitHub/agentic-banking/backbase-grand-central/gc-infra-config-external
+    keywords: [gc-infra-config-external, tfvars, tier_test, override.version]
+    test_commands:
+      - [pre-commit, run, --from-ref, origin/main, --to-ref, HEAD]
+    cluster_relevant: true
+
+  - name: gc-infra
+    slug: backbase-grand-central/gc-infra
+    local_path: ~/Backbase/GitHub/agentic-banking/backbase-grand-central/gc-infra
+    keywords: [gc-infra, opentofu, terraform, knative, cilium, argocd, runtime-classes]
+    test_commands:
+      - [pre-commit, run, --from-ref, origin/main, --to-ref, HEAD]
+    cluster_relevant: true
+
+  - name: gc-bootstrap-config
+    slug: backbase-grand-central/gc-bootstrap-config
+    local_path: ~/Backbase/GitHub/agentic-banking/backbase-grand-central/gc-bootstrap-config
+    keywords: [gc-bootstrap-config, bootstrap]
+    test_commands:
+      - [pre-commit, run, --from-ref, origin/main, --to-ref, HEAD]
+    cluster_relevant: false
+
+  - name: gc-platform-tests
+    slug: backbase-grand-central/gc-platform-tests
+    local_path: ~/Backbase/GitHub/agentic-banking/backbase-grand-central/gc-platform-tests
+    keywords: [gc-platform-tests, gct, kyverno, behave]
+    test_commands:
+      - [uv, run, pytest, -q]
+    cluster_relevant: true
+
+  - name: gc-platform-ops-agent
+    slug: backbase-grand-central/gc-platform-ops-agent
+    local_path: ~/Backbase/GitHub/agentic-banking/backbase-grand-central/gc-platform-ops-agent
+    keywords: [gc-platform-ops-agent, ops-agent, opsagent]
+    test_commands:
+      - [uv, run, pytest, -q]
+    cluster_relevant: true
+
+  - name: devops-agents
+    slug: tankhuu/devops-agents
+    local_path: ~/Backbase/GitHub/tankhuu/devops-agents
+    keywords: [devops-agents, openhands]
+    test_commands:
+      - [uv, run, pytest, -q]
+      - [uv, run, devops-agents, lint-wiki]
+    cluster_relevant: false

@@ -1,0 +1,3 @@
+# Fill both before Phase 4. An empty allow-list approves nobody, so validation cannot start.
+channel_id: ""
+allowed_approver_user_ids: []

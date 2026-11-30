@@ -10,7 +10,7 @@
 Hệ thống tự động hóa vòng đời xử lý Jira tickets thuộc project **`ECOPFM`** (chỉ `Story`, `Task`, `Sub-task` được assign cho user hiện tại; **loại trừ `Epic`**) theo pipeline khép kín nhưng **có chốt kiểm soát bởi con người (Human-in-the-Loop)** trước các hành động tác động cluster hoặc merge code:
 
 1. **Scan Jira (`ECOPFM`)**: Lấy danh sách ticket mở được assign cho mình (`Story`, `Task`, `Sub-task`, bỏ `Epic`), lọc trùng lặp theo state local.
-2. **Automated Planning (Cursor Agents)**: Phân tích yêu cầu ticket, map tới repository mục tiêu dưới `~/Backbase/GitHub/`, sinh kế hoạch thực thi (`plan.md` + `plan.json`) ở chế độ read-only (`--mode plan`).
+2. **Automated Planning (Cursor Agents)**: Phân tích yêu cầu ticket, map tới repository mục tiêu dưới `~/Backbase/GitHub/agentic-banking/`, sinh kế hoạch thực thi (`plan.md` + `plan.json`) ở chế độ read-only (`--mode plan`).
 3. **Code Implementation & PR (Cursor Agents)**: Sửa code / thêm feature trong git worktree tách biệt của repo tương ứng, commit theo quy chuẩn, chạy test/lint cơ bản, mở Pull Request (`gh pr create`, tuyệt đối không auto-merge).
 4. **Independent Code Review (Review Agent)**: Chạy agent review độc lập trên git diff vừa tạo (kiểm tra logic, bảo mật, convention, `CLAUDE.md`, Terraform/Helm/Python rules) trước và trong vòng lặp tinh chỉnh.
 5. **OpenHands Harness Loop**: Sử dụng **OpenHands SDK v1.64.1** làm Control Plane điều phối vòng lặp `plan -> code -> test -> review -> verify -> notify`, có giới hạn số vòng lặp, ngân sách token/USD và stuck-detection.

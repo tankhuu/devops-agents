@@ -1,0 +1,18 @@
+# Disabled until Phase 5. Unconfirmed: namespace (needs a live kubelogin session) and grafana_url.
+# grafana_firing is left out of checks because grafana_url is a placeholder.
+id: beta-dev
+installation: beta
+environment: dev
+enabled: false
+namespace: grandcentral
+gitops_repo: backbase-grand-central/gc-infra-config
+issue_repo: backbase-grand-central/gc-infra-config
+grafana_url: https://example.grafana.net
+reviewers: []
+base_branch: main
+checks:
+  - pods_not_ready
+  - crashloop
+  - restart_spike
+  - deployment_rollout
+  - warning_events

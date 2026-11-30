@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import re
 import shlex
+from pathlib import Path
 
+VALIDATION_CLUSTERS = {"beta-dev", "delta-test"}
+AUTO_BRANCH = re.compile(r"^auto/ecopfm-\d+-[a-z0-9]+(?:-[a-z0-9]+)*$")
 KUBECTL_READ_VERBS = {"get", "describe", "logs"}
 KUBECTL_FLAGS_WITH_VALUE = {
     "-n",
@@ -149,3 +152,23 @@ def _assert_git(argv: list[str], command: str) -> None:
     verbs = _positionals(argv, {"-m", "--message", "-C", "-c", "-b", "-B", "--branch"})
     if not verbs or verbs[0] not in GIT_ALLOWED:
         raise PolicyViolation(f"git command is not allowed: {command}")
+
+
+def assert_validation_cluster(name: str) -> None:
+    """Ticket validation runs only on beta-dev and delta-test. Never prd or an external tier."""
+    if name not in VALIDATION_CLUSTERS:
+        raise PolicyViolation(f"cluster is not allowed for ticket validation: {name}")
+
+
+def assert_auto_branch(branch: str) -> None:
+    """Agent work goes on auto/ecopfm-<id>-<slug>, never on a default or human branch."""
+    if not AUTO_BRANCH.fullmatch(branch):
+        raise PolicyViolation(f"branch is not an agent branch: {branch}")
+
+
+def assert_inside_worktree(path: Path, worktrees_root: Path) -> None:
+    """The coding agent may only work below the worktrees root, not in the operator's checkout."""
+    root = worktrees_root.resolve()
+    target = path.resolve()
+    if target == root or root not in target.parents:
+        raise PolicyViolation(f"path is outside the agent worktrees: {path}")
