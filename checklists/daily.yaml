@@ -1,0 +1,13 @@
+checks:
+  - id: pods_not_ready
+    description: Pods that are not Ready and have no more specific reason
+  - id: crashloop
+    description: CrashLoopBackOff, ImagePullBackOff, or OOMKilled
+  - id: restart_spike
+    description: Restart count at least 5 without a more specific reason
+  - id: deployment_rollout
+    description: Deployment Progressing is False while replicas are short
+  - id: warning_events
+    description: Warning events from the last hour
+  - id: grafana_firing
+    description: Grafana alerts currently firing

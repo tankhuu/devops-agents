@@ -1,0 +1,17 @@
+id: rndcb-dev
+installation: rndcb
+environment: dev
+enabled: false
+namespace: backbase
+gitops_repo: baas-devops-rndcb/rndcb-applications-live
+issue_repo: baas-devops-rndcb/rndcb-applications-live
+grafana_url: https://baasrndcb.grafana.net
+reviewers: []
+base_branch: main
+checks:
+  - pods_not_ready
+  - crashloop
+  - restart_spike
+  - deployment_rollout
+  - warning_events
+  - grafana_firing

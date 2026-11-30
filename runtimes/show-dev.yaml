@@ -1,0 +1,18 @@
+# Disabled until the applications-live slug is confirmed. The loader skips enabled: false.
+id: show-dev
+installation: show
+environment: dev
+enabled: false
+namespace: backbase
+gitops_repo: baas-devops-show/show-applications-live
+issue_repo: baas-devops-show/show-applications-live
+grafana_url: https://baasshow.grafana.net
+reviewers: []
+base_branch: main
+checks:
+  - pods_not_ready
+  - crashloop
+  - restart_spike
+  - deployment_rollout
+  - warning_events
+  - grafana_firing

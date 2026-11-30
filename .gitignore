@@ -149,6 +149,13 @@ activemq-data/
 # SageMath parsed files
 *.sage.py
 
+# Local incident state. Not a source of truth.
+var/
+.gitops/
+
+# Optional read-only MCP config. The example file is mcp.read.example.json.
+mcp.read.json
+
 # Environments
 .env
 .envrc

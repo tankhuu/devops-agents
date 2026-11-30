@@ -1,0 +1,19 @@
+# Copy to runtimes/<installation>-<environment>.yaml and set enabled: true to run it.
+# Files whose names start with _ are not loaded.
+id: installation-env
+installation: installation
+environment: env
+enabled: false
+namespace: backbase
+gitops_repo: baas-devops-installation/installation-applications-live
+issue_repo: baas-devops-installation/installation-applications-live
+grafana_url: https://example.grafana.net
+reviewers: []
+base_branch: main
+checks:
+  - pods_not_ready
+  - crashloop
+  - restart_spike
+  - deployment_rollout
+  - warning_events
+  - grafana_firing
