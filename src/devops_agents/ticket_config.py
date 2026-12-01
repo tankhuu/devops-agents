@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 from devops_agents.paths import find_repo_root
-from devops_agents.ticket_models import ALLOWED_ISSUE_TYPES, JiraTicket, RepoTarget
+from devops_agents.ticket_models import JiraTicket, RepoTarget, canonical_issue_type
 
 GITHUB_URL = re.compile(r"github\.com[/:]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?(?=[/\s)#?]|$)")
 LINK_SCORE = 100
@@ -40,10 +40,10 @@ def _read(name: str, root: Path | None) -> dict:
 
 def load_jira_config(root: Path | None = None) -> JiraConfig:
     payload = _read("jira.yaml", root)
-    issue_types = tuple(payload["issue_types"])
-    unknown = [item for item in issue_types if item not in ALLOWED_ISSUE_TYPES]
-    if unknown:
-        raise ValueError(f"jira.yaml has issue types that are not handled: {', '.join(unknown)}")
+    try:
+        issue_types = tuple(canonical_issue_type(str(item)) for item in payload["issue_types"])
+    except ValueError as exc:
+        raise ValueError(f"jira.yaml: {exc}") from exc
     return JiraConfig(
         project=str(payload["project"]),
         issue_types=issue_types,

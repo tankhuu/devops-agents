@@ -8,7 +8,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
-ALLOWED_ISSUE_TYPES = ("Story", "Task", "Sub-task")
+# Jira names the sub-task type "Sub-Task" (seen on backbase.atlassian.net); matching ignores case.
+ALLOWED_ISSUE_TYPES = ("Story", "Task", "Sub-Task")
 
 TICKET_EDGES: dict[str, set[str]] = {
     "discovered": {"planning"},
@@ -38,6 +39,13 @@ APPROVED_CLUSTERS = {
 }
 
 
+def canonical_issue_type(name: str) -> str:
+    for allowed in ALLOWED_ISSUE_TYPES:
+        if allowed.lower() == name.lower():
+            return allowed
+    raise ValueError(f"issue type {name!r} is not handled (Epics are excluded)")
+
+
 @dataclass(frozen=True)
 class JiraTicket:
     key: str
@@ -53,8 +61,11 @@ class JiraTicket:
     remote_links: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if self.issue_type not in ALLOWED_ISSUE_TYPES:
-            raise ValueError(f"{self.key}: issue type {self.issue_type!r} is not handled (Epics are excluded)")
+        try:
+            canonical = canonical_issue_type(self.issue_type)
+        except ValueError as exc:
+            raise ValueError(f"{self.key}: {exc}") from exc
+        object.__setattr__(self, "issue_type", canonical)
 
 
 @dataclass(frozen=True)

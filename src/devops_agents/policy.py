@@ -58,6 +58,7 @@ GIT_ALLOWED = {
     "checkout",
     "commit",
     "diff",
+    "fetch",
     "log",
     "ls-files",
     "push",
@@ -67,7 +68,9 @@ GIT_ALLOWED = {
     "status",
     "switch",
     "symbolic-ref",
+    "worktree",
 }
+GIT_WORKTREE_VERBS = {"add", "remove", "prune", "list"}
 ALLOWED_BINARIES = {"kubectl", "az", "helm", "gh", "git"}
 SHELL_META = ("|", ";", "&&", "||", "$(", "`", "\n", ">")
 
@@ -152,6 +155,8 @@ def _assert_git(argv: list[str], command: str) -> None:
     verbs = _positionals(argv, {"-m", "--message", "-C", "-c", "-b", "-B", "--branch"})
     if not verbs or verbs[0] not in GIT_ALLOWED:
         raise PolicyViolation(f"git command is not allowed: {command}")
+    if verbs[0] == "worktree" and (len(verbs) < 2 or verbs[1] not in GIT_WORKTREE_VERBS):
+        raise PolicyViolation(f"git worktree command is not allowed: {command}")
 
 
 def assert_validation_cluster(name: str) -> None:

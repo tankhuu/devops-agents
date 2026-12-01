@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shlex
 import subprocess
 from pathlib import Path
@@ -53,8 +54,10 @@ def remote_to_slug(url: str) -> str:
     cleaned = url.strip()
     if cleaned.endswith(".git"):
         cleaned = cleaned[: -len(".git")]
-    if cleaned.startswith("git@github.com:"):
-        return cleaned[len("git@github.com:") :]
+    # also SSH host aliases such as git@github.com-tankhuu:owner/repo
+    alias = re.match(r"^git@github\.com(?:-[\w.-]+)?:(.+)$", cleaned)
+    if alias:
+        return alias.group(1)
     marker = "github.com/"
     if marker in cleaned:
         return cleaned.split(marker, 1)[1]

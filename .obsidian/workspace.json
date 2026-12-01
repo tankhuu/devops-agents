@@ -190,16 +190,16 @@
   },
   "active": "ca6eba92fdaff622",
   "lastOpenFiles": [
-    "src/devops_agents/__pycache__/ticket_store.cpython-312.pyc",
-    "src/devops_agents/__pycache__/ticket_models.cpython-312.pyc",
-    "src/devops_agents/__pycache__/ticket_config.cpython-312.pyc",
-    "src/devops_agents/__pycache__/redact.cpython-312.pyc",
-    "tests/__pycache__/test_tickets.cpython-312-pytest-9.2.0.pyc",
-    "tests/test_tickets.py",
-    "runtimes/delta-test.yaml",
-    "runtimes/beta-dev.yaml",
-    "config/repos.yaml",
-    "config/slack.yaml",
-    "config/jira.yaml"
+    "tests/__pycache__/test_jira_cursor.cpython-312-pytest-9.2.0.pyc",
+    "tests/test_jira_cursor.py",
+    "src/devops_agents/__pycache__/planning.cpython-312.pyc",
+    "src/devops_agents/jira/__pycache__/adf.cpython-312.pyc",
+    "src/devops_agents/jira/__pycache__/scanner.cpython-312.pyc",
+    "src/devops_agents/jira/__pycache__/client.cpython-312.pyc",
+    "src/devops_agents/jira/__pycache__/__init__.cpython-312.pyc",
+    "src/devops_agents/jira/__pycache__",
+    "src/devops_agents/cursor/__pycache__/worktree.cpython-312.pyc",
+    "src/devops_agents/cursor/__pycache__/runner.cpython-312.pyc",
+    "src/devops_agents/cursor/__pycache__/__init__.cpython-312.pyc"
   ]
 }

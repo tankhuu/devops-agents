@@ -10,6 +10,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
+from devops_agents import ticket_cmds
 from devops_agents.k8s import load_snapshot
 from devops_agents.lint_wiki import lint_wiki
 from devops_agents.models import Finding
@@ -46,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("lint-wiki", help="Check the wiki for orphans and unsourced claims")
 
+    ticket_cmds.add_parsers(sub)
+
     agent = sub.add_parser("agent", help="Start one OpenHands role conversation")
     agent.add_argument("--role", required=True, choices=("remediate", "investigate", "curate"))
     agent.add_argument("--message", required=True)
@@ -65,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("wiki ok")
         return 0
+    if args.command == "tickets":
+        return ticket_cmds.run(root, args)
     if args.command == "check":
         return _check(root, args)
     if args.command == "incident":

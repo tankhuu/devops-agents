@@ -44,6 +44,13 @@ Trước khi viết code phase đầu tiên, cần chuẩn bị và kiểm tra c
   - `uv run pytest` pass toàn bộ 30 test cũ + unit tests mới cho state transitions, approval hash binding, repo mapping, secret redaction và policy blocks.
 
 ### Phase 2 — Jira `ECOPFM` Scanner & Cursor CLI Bridge (Plan-Only & Review Dry-Run)
+> **Trạng thái: CODE + TEST ĐÃ XONG (185 test pass), CHƯA XÁC MINH TRÊN HỆ THỐNG THẬT.** Ghi chú:
+> - Loại ticket thật trên Jira là `Sub-Task` (không phải `Sub-task`); Phase 1 từng từ chối nhầm → đã sửa bằng so khớp không phân biệt hoa thường (`canonical_issue_type`), vẫn từ chối `Epic`/`Bug`.
+> - Chưa chạy được `tickets scan`/`tickets plan` thật: môi trường chưa có `JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`, và Cursor CLI chưa đăng nhập (`agent -p` trả "Authentication required" dù `agent status` báo đã login). Cần `agent login` hoặc `CURSOR_API_KEY`.
+> - Định dạng JSON output của `agent -p` được parse theo tài liệu (`{"type":"result","is_error":...,"result":"..."}`), **chưa bắt được từ bản chạy thật**. Fixture trong test là tổng hợp, không chép nội dung ticket nội bộ.
+> - `tickets scan` hoàn toàn read-only (không lưu state, để ticket không bị `should_skip` che mất). `tickets plan` lưu state `planning → planned|failed`, luôn dọn worktree; ticket đã có run phải dùng `--force` để chạy lại.
+> - Worktree là `--detach` tại `origin/<base_branch>` (có `git fetch` trừ khi `--no-fetch`), nên kế hoạch dựa trên code mới nhất chứ không phải checkout đang sửa dở của bạn. Policy cho phép thêm `git fetch` và `git worktree add|remove|prune|list` (không `--force`).
+> - Chưa làm phần "review dry-run" của tiêu đề phase; thuộc Phase 3 cùng reviewer agent.
 - **Mục tiêu**: Quét đúng ticket `ECOPFM` được assign cho mình (bỏ `Epic`), gọi Cursor CLI sinh `plan.json` / `plan.md` hoàn toàn ở chế độ `--mode plan`.
 - **Files dự kiến tạo/sửa**:
   - `src/devops_agents/jira/client.py` (REST API v3 + ADF -> Markdown converter)

@@ -3,7 +3,7 @@ project: ECOPFM
 issue_types:
   - Story
   - Task
-  - Sub-task
+  - Sub-Task
 done_statuses:
   - Done
   - Closed
