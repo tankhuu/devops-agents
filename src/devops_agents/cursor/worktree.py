@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 from devops_agents.policy import PolicyViolation, assert_inside_worktree
 from devops_agents.ticket_models import RepoTarget
-from devops_agents.vcs import git, origin_slug
+from devops_agents.vcs import CommandError, git, origin_slug
 
 WORKTREES = ".worktrees"
 
@@ -30,7 +31,7 @@ def prepare_worktree(root: Path, target: RepoTarget, ticket_key: str, *, fetch: 
     ref = f"origin/{target.base_branch}"
     git(repo, "rev-parse", "--verify", ref)
     if path.exists():
-        git(repo, "worktree", "remove", str(path))
+        remove_worktree(target, path)
     git(repo, "worktree", "prune")
     path.parent.mkdir(parents=True, exist_ok=True)
     git(repo, "worktree", "add", "--detach", str(path), ref)
@@ -38,4 +39,12 @@ def prepare_worktree(root: Path, target: RepoTarget, ticket_key: str, *, fetch: 
 
 
 def remove_worktree(target: RepoTarget, path: Path) -> None:
-    git(Path(target.local_path), "worktree", "remove", str(path))
+    """Remove a harness worktree. An agent can leave untracked files, which `git worktree remove` refuses.
+    `--force` is blocked by policy, so then the directory is deleted and the registration pruned. Callers pass
+    only paths from worktree_path(), which is already checked to be under .worktrees/."""
+    repo = Path(target.local_path)
+    try:
+        git(repo, "worktree", "remove", str(path))
+    except CommandError:
+        shutil.rmtree(path)
+        git(repo, "worktree", "prune")

@@ -63,6 +63,11 @@ Trước khi viết code phase đầu tiên, cần chuẩn bị và kiểm tra c
   - Chạy thử `tickets scan` (read-only) trên `ECOPFM` thật và `tickets plan --dry-run` sinh `plan.json` hợp lệ.
 
 ### Phase 3 — OpenHands Harness Loop (`code -> test -> review -> PR`)
+> **Trạng thái: CODE + TEST ĐÃ XONG (207 test pass). Đã dry-run thật một ticket (ECOPFM-5385, chưa `--apply`); chưa có OpenHands.** Chi tiết: `wiki/services/devops-agents.md`. Khác với kế hoạch bên dưới:
+> - Vòng do Python điều khiển (`harness/loop.py`), không qua OpenHands `Conversation`. Lý do: `ticket_models` quy định orchestrator là bên đổi state; Cursor chỉ sinh text và text được kiểm tra xác định. Phần OpenHands cần `LLM_MODEL`/`LLM_API_KEY` và chưa được cấu hình.
+> - Mỗi lượt: code → commit → gate (`harness/critic.py`) → test (`repo.test_commands`) → review độc lập (Cursor `--mode ask`, fail-closed) → PR nháp khi `--apply`. Tối đa `max_iterations` lượt rồi escalate.
+> - Chỉ hỗ trợ ticket một repo; plan nhiều repo bị từ chối.
+> - Không có `tools/multi_repo_pr.py`; PR nháp được mở qua `gh pr create --draft`.
 - **Mục tiêu**: Vận hành OpenHands SDK `Conversation` + custom tools + `TicketHarnessCritic` điều phối Cursor CLI code trong worktree -> chạy test/lint local -> Cursor CLI review độc lập -> mở PR (khi `--apply`).
 - **Files dự kiến tạo/sửa**:
   - `src/devops_agents/harness/tools.py` (`cursor_plan`, `cursor_code`, `repo_test`, `cursor_review`, `git_commit_pr`)

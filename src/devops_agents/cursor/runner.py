@@ -49,6 +49,32 @@ def run_agent(
     """Send one prompt and return the answer text. The prompt is redacted before it leaves."""
     if mode not in READ_ONLY_MODES:
         raise ValueError(f"mode must be one of {READ_ONLY_MODES}, not {mode!r}")
+    return _invoke(["--mode", mode], prompt, workspace, timeout=timeout, binary=binary, runner=runner)
+
+
+def run_coding_agent(
+    prompt: str,
+    workspace: Path,
+    *,
+    timeout: int = 1800,
+    binary: str | None = None,
+    runner: Runner | None = None,
+) -> str:
+    """Let the agent edit files in workspace. `--force` skips per-command confirmation, so the sandbox stays on and only a harness worktree is passed."""
+    return _invoke(
+        ["--force", "--sandbox", "enabled"], prompt, workspace, timeout=timeout, binary=binary, runner=runner
+    )
+
+
+def _invoke(
+    extra: list[str],
+    prompt: str,
+    workspace: Path,
+    *,
+    timeout: int,
+    binary: str | None,
+    runner: Runner | None,
+) -> str:
     if not workspace.is_dir():
         raise CursorError(f"workspace is not a directory: {workspace}")
     exe = binary or os.environ.get("CURSOR_AGENT_BIN") or shutil.which("agent")
@@ -56,7 +82,7 @@ def run_agent(
         raise CursorError("cursor agent CLI not found; install it or set CURSOR_AGENT_BIN")
     argv = [
         exe, "-p", "--output-format", "json", "--trust",
-        "--mode", mode, "--workspace", str(workspace), redact(prompt),
+        *extra, "--workspace", str(workspace), redact(prompt),
     ]  # fmt: skip
     code, stdout, stderr = (runner or default_runner)(argv, timeout, child_env())
     if code != 0:

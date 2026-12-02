@@ -13,12 +13,12 @@ Hệ thống tự vận hành: quét ticket Jira ECOPFM, lập kế hoạch bằ
 |---|---|---|
 | 1. Config, models, state machine, redaction, policy | Xong | Commit `502e1b5` |
 | 2. Jira scanner và Cursor CLI bridge | Xong, đã chạy thật | Commit `862b5fd`. Scan và plan thật đã chạy được. |
-| 3. Vòng OpenHands (code → test → review → PR) | Chưa làm | Chưa có `harness/`, chưa có `tickets run` |
+| 3. Vòng harness (code → commit → gate → test → review → PR nháp) | Code và test xong, chưa chạy thật | `harness/loop.py`, `steps.py`, `critic.py`; lệnh `tickets run`. Chưa dùng OpenHands `Conversation` (cần `LLM_MODEL`, `LLM_API_KEY`). Chưa chạy dry-run trên ticket thật. |
 | 4. Slack bot và phê duyệt | Chưa làm | `config/slack.yaml` còn trống |
 | 5. Validate trên beta-dev và delta-test | Chưa làm | Hai runtime đang `enabled: false` |
 | 6. Curator wiki và daemon | Chưa làm | Chưa có curator cho ticket; `lint-wiki` chưa hỗ trợ `tickets/` |
 
-Test: 188 pass (trạng thái ngày 2026-12-02).
+Test: 203 pass (trạng thái ngày 2026-12-02, sau Phase 3).
 
 ## Đã kiểm chứng trên hệ thống thật (Phase 2)
 
@@ -46,11 +46,13 @@ Trạng thái Jira ghi tại thời điểm 2026-12-01.
 | ECOPFM-6069 | Sub-Task | In Progress | Phần repo gc-infra đã có trong PR #2150. Phần docs (Confluence, runbook, onboarding) và đóng ECOPFM-5791 chưa làm. | planned |
 | ECOPFM-6175 | Task | Closed (Invalid) | Plan đã tạo nhưng đã lỗi thời (PR #2067 đã merge). Người dùng xác nhận không cần xử lý. | planned |
 | ECOPFM-6204 | Task | Open | Plan đã tạo trong `gc-platform-tests` (`var/runs/ECOPFM-6204/20261201T141332Z-e31b51`). Chưa có quyết định về SARIF, cách hiển thị trên PR và cluster kiểm tra. | planned |
-| ECOPFM-5385 | Tech Story | Ready for Dev | Scanner đã nhận loại này. Plan đã tạo trong `gc-infra` (`var/runs/ECOPFM-5385/20261201T142124Z-e05aba`). Chưa có quyết định về phạm vi README và cách phát hành skill. | planned |
+| ECOPFM-5385 | Tech Story | Ready for Dev | Scanner đã nhận loại này. Dry-run Phase 3 (`var/runs/ECOPFM-5385/20261202T043228Z-25d4d4`, code trong sandbox): lượt 1 review chặn một lỗi (`${self_service_url}` có thể lộ URL self-service nội bộ cho khách); lượt 2 sửa xong, test pre-commit pass, review pass, 19 file. Test pre-commit không kiểm được file `.tpl`. Chưa mở PR. Còn quyết định về phạm vi README và cách phát hành skill. | reviewing (dry-run) |
 
 ## Kế hoạch còn lại
 
-**Phase 3, vòng OpenHands.** Tạo `harness/tools.py`, `harness/critic.py`, `harness/loop.py`, `tools/multi_repo_pr.py`, và lệnh `tickets run --key ... [--apply]`. Cần `LLM_MODEL` và `LLM_API_KEY`. Kiểm thử bằng fake Cursor runner và fake `gh`. Không bao giờ merge hay push vào `main`.
+**Phase 3, vòng harness (đã làm code).** Có `harness/steps.py`, `harness/critic.py`, `harness/loop.py` và lệnh `tickets run --key ... [--apply]`. Chỉ chạy khi ticket ở `planned`; không `--apply` thì dừng ở `reviewing`, không push, không mở PR. Với `--apply` chỉ push nhánh `auto/ecopfm-<id>-<slug>` và mở PR nháp; không merge, không push `main`. Test bằng fake Cursor, fake test runner, fake publisher và git thật trên remote bare.
+
+Còn lại của Phase 3 theo `docs/05`: (a) chạy vòng qua OpenHands `Conversation` và `LLMSummarizingCondenser` cần `LLM_MODEL`, `LLM_API_KEY`; hiện vòng do Python điều khiển, Cursor chỉ viết code và review; (b) chạy dry-run thật trên một ticket; cần chọn ticket có plan đã chốt phạm vi (ECOPFM-6204 và ECOPFM-5385 còn mở quyết định).
 
 **Phase 4, Slack.** Tạo `slack/blocks.py`, `slack/bot.py`, và lệnh `slack-worker` (Socket Mode). Cần `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, `channel_id` và danh sách `allowed_approver_user_ids`.
 

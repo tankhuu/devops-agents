@@ -7,16 +7,18 @@ import sys
 from pathlib import Path
 
 from devops_agents.cursor.runner import CursorError, run_agent
+from devops_agents.harness.loop import load_run_inputs, run_harness
+from devops_agents.harness.steps import HarnessError
 from devops_agents.jira.client import JiraClient, JiraError, client_from_env, parse_issue
 from devops_agents.jira.scanner import scan
 from devops_agents.planning import PlanError, build_plan_prompt, plan_ticket
 from devops_agents.policy import PolicyViolation
 from devops_agents.ticket_config import load_jira_config, load_repos, pick_repo, rank_repos
 from devops_agents.ticket_models import RepoTarget
-from devops_agents.ticket_store import run_dir
+from devops_agents.ticket_store import load_item, run_dir
 from devops_agents.vcs import CommandError
 
-EXPECTED_ERRORS = (JiraError, CursorError, PlanError, PolicyViolation, CommandError, ValueError)
+EXPECTED_ERRORS = (JiraError, CursorError, PlanError, HarnessError, PolicyViolation, CommandError, ValueError)
 
 
 def make_client() -> JiraClient:
@@ -33,13 +35,20 @@ def add_parsers(sub: argparse._SubParsersAction) -> None:
     plan.add_argument("--dry-run", action="store_true", help="Show the repo and prompt; call no agent, save nothing")
     plan.add_argument("--no-fetch", action="store_true", help="Use the existing origin/<base> ref without git fetch")
     plan.add_argument("--force", action="store_true", help="Start a new run even if the ticket already has one")
+    code = actions.add_parser("run", help="Code, test and review a planned ticket; a draft PR only with --apply")
+    code.add_argument("--key", required=True)
+    code.add_argument("--repo", default=None, help="Repository name from config/repos.yaml; defaults to the plan's repo")
+    code.add_argument("--apply", action="store_true", help="Push the branch and open a draft PR (never merges)")
+    code.add_argument("--no-fetch", action="store_true", help="Use the existing origin/<base> ref without git fetch")
 
 
 def run(root: Path, args: argparse.Namespace) -> int:
     try:
         if args.tickets_command == "scan":
             return _scan(root)
-        return _plan(root, args)
+        if args.tickets_command == "plan":
+            return _plan(root, args)
+        return _run_ticket(root, args)
     except EXPECTED_ERRORS as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -78,6 +87,31 @@ def _plan(root: Path, args: argparse.Namespace) -> int:
     )
     print(f"{item.ticket_key} {item.state} run={item.run_id}")
     print(run_dir(root, item.ticket_key, item.run_id) / "plan.md")
+    return 0
+
+
+def _run_ticket(root: Path, args: argparse.Namespace) -> int:
+    project = load_jira_config(root).project
+    if not args.key.startswith(f"{project}-"):
+        raise HarnessError(f"{args.key} is not in project {project}")
+    item = load_item(root, args.key)
+    if item is None or item.state != "planned":
+        state = "has no plan" if item is None else f"is {item.state}"
+        raise HarnessError(f"{args.key} {state}; only a planned ticket can run (tickets plan --key {args.key} --force)")
+    repos = load_repos(root)
+    ticket, plan = load_run_inputs(root, item, {repo.name for repo in repos})
+    if not plan.requires_code_change:
+        print(f"{args.key} needs no code change; read {run_dir(root, item.ticket_key, item.run_id) / 'plan.md'}")
+        return 0
+    target = _choose_repo(ticket, repos, args.repo or (plan.targets[0] if plan.targets else None))
+    item = run_harness(
+        root=root, item=item, ticket=ticket, plan=plan, target=target,
+        apply=args.apply, fetch=not args.no_fetch,
+    )  # fmt: skip
+    print(f"{item.ticket_key} {item.state} run={item.run_id} apply={args.apply}")
+    for url in item.pr_urls:
+        print(url)
+    print(run_dir(root, item.ticket_key, item.run_id))
     return 0
 
 

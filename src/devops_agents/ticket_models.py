@@ -15,7 +15,7 @@ TICKET_EDGES: dict[str, set[str]] = {
     "discovered": {"planning"},
     "planning": {"planned", "failed"},
     "planned": {"coding", "awaiting_approval"},
-    "coding": {"testing"},
+    "coding": {"testing", "escalated"},
     "testing": {"reviewing", "coding", "escalated"},
     "reviewing": {"pr_opened", "coding", "escalated"},
     "pr_opened": {"awaiting_approval"},
