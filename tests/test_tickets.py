@@ -81,7 +81,15 @@ def test_epic_is_rejected():
 
 @pytest.mark.parametrize(
     ("given", "canonical"),
-    [("Story", "Story"), ("Task", "Task"), ("Sub-Task", "Sub-Task"), ("Sub-task", "Sub-Task"), ("sub-task", "Sub-Task")],
+    [
+        ("Story", "Story"),
+        ("Task", "Task"),
+        ("Sub-Task", "Sub-Task"),
+        ("Sub-task", "Sub-Task"),
+        ("sub-task", "Sub-Task"),
+        ("Tech Story", "Tech Story"),
+        ("tech story", "Tech Story"),
+    ],
 )
 def test_handled_issue_types_ignore_case(given: str, canonical: str):
     assert _ticket(issue_type=given).issue_type == canonical
@@ -96,7 +104,7 @@ def test_other_issue_types_are_refused(given: str):
 def test_jql_has_scope_and_never_asks_for_epics():
     jql = build_jql(load_jira_config(ROOT))
     assert jql.startswith("project = ECOPFM AND assignee = currentUser()")
-    assert 'issuetype IN ("Story", "Task", "Sub-Task")' in jql
+    assert 'issuetype IN ("Story", "Tech Story", "Task", "Sub-Task")' in jql
     assert "Epic" not in jql
     assert 'status NOT IN ("Done"' in jql
 

@@ -33,11 +33,11 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN = "20261130T130000Z-a1b2c3"
 
 
-def _issue(key="ECOPFM-6175", kind="Task", updated="2026-11-26T08:40:01.565+0100", description=None, parent="ECOPFM-5765"):
+def _issue(key="ECOPFM-6175", kind="Task", updated="2026-11-26T08:40:01.565+0100", description=None, parent="ECOPFM-5765", status="Open"):
     fields = {
         "summary": f"{key} summary",
         "issuetype": {"id": "1", "name": kind, "subtask": kind == "Sub-Task"},
-        "status": {"name": "Open"},
+        "status": {"name": status},
         "priority": {"name": "Major"},
         "labels": ["ops"],
         "components": [{"name": "platform"}],
@@ -259,6 +259,14 @@ def test_scan_separates_new_skipped_and_rejected_tickets(tmp_path: Path):
     assert [key for key, _ in result.rejected] == ["ECOPFM-9"]
     assert "Epic" not in urls[0].replace("Epics", "")  # the JQL never asks for them
     assert "assignee+%3D+currentUser%28%29" in urls[0]
+
+
+def test_scan_picks_up_a_tech_story_that_is_ready_for_dev(tmp_path: Path):
+    root = _scan_root(tmp_path)
+    get_json, urls = _pages({"issues": [_issue("ECOPFM-5385", kind="Tech Story", status="Ready for Dev")]})
+    result = scan(JiraClient("https://x.atlassian.net", get_json), root)
+    assert [(t.key, t.issue_type, t.status) for t in result.new] == [("ECOPFM-5385", "Tech Story", "Ready for Dev")]
+    assert "Tech+Story" in urls[0] and "Ready+for+Dev" not in urls[0]  # asked for, and the status is not filtered out
 
 
 def test_scan_saves_nothing(tmp_path: Path):

@@ -44,7 +44,7 @@ Trước khi viết code phase đầu tiên, cần chuẩn bị và kiểm tra c
   - `uv run pytest` pass toàn bộ 30 test cũ + unit tests mới cho state transitions, approval hash binding, repo mapping, secret redaction và policy blocks.
 
 ### Phase 2 — Jira `ECOPFM` Scanner & Cursor CLI Bridge (Plan-Only & Review Dry-Run)
-> **Trạng thái: CODE + TEST ĐÃ XONG (185 test pass), CHƯA XÁC MINH TRÊN HỆ THỐNG THẬT.** Ghi chú:
+> **Trạng thái: ĐÃ HOÀN THÀNH, ĐÃ CHẠY THẬT** (188 test pass; `tickets scan` và `tickets plan` đã chạy trên ECOPFM thật; Cursor CLI đã `agent login`). Chi tiết: `wiki/services/devops-agents.md`. Ghi chú:
 > - Loại ticket thật trên Jira là `Sub-Task` (không phải `Sub-task`); Phase 1 từng từ chối nhầm → đã sửa bằng so khớp không phân biệt hoa thường (`canonical_issue_type`), vẫn từ chối `Epic`/`Bug`.
 > - Chưa chạy được `tickets scan`/`tickets plan` thật: môi trường chưa có `JIRA_BASE_URL`/`JIRA_EMAIL`/`JIRA_API_TOKEN`, và Cursor CLI chưa đăng nhập (`agent -p` trả "Authentication required" dù `agent status` báo đã login). Cần `agent login` hoặc `CURSOR_API_KEY`.
 > - Định dạng JSON output của `agent -p` được parse theo tài liệu (`{"type":"result","is_error":...,"result":"..."}`), **chưa bắt được từ bản chạy thật**. Fixture trong test là tổng hợp, không chép nội dung ticket nội bộ.

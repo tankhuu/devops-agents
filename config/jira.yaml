@@ -2,6 +2,7 @@
 project: ECOPFM
 issue_types:
   - Story
+  - Tech Story
   - Task
   - Sub-Task
 done_statuses:

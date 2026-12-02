@@ -8,8 +8,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
-# Jira names the sub-task type "Sub-Task" (seen on backbase.atlassian.net); matching ignores case.
-ALLOWED_ISSUE_TYPES = ("Story", "Task", "Sub-Task")
+# Names as seen on backbase.atlassian.net ("Sub-Task", "Tech Story"); matching ignores case.
+ALLOWED_ISSUE_TYPES = ("Story", "Tech Story", "Task", "Sub-Task")
 
 TICKET_EDGES: dict[str, set[str]] = {
     "discovered": {"planning"},
